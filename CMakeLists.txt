@@ -3,4 +3,9 @@ project(labwork1 VERSION 0.1.0 LANGUAGES C CXX)
 
 SET(CMAKE_CXX_STANDARD 23)
 
-add_executable(lab3 main.cpp parser.cpp parser.h string.h string.cpp)
+add_subdirectory(lib)
+
+add_executable(lab3 main.cpp)
+
+
+target_link_libraries(lab3 PUBLIC parser mystring sandpile)

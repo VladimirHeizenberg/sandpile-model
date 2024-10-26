@@ -1,7 +1,7 @@
 #include <iostream>
 
 #include "string.h"
-#include "parser.h"
+#include "lib/parser/parser.h"
 
 int main(int argc, char** argv) {
     CommandLineArgs args;
