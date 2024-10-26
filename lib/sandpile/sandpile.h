@@ -1,6 +1,28 @@
 #pragma once
 
-#include "../parser/parser.h"
+#include "lib/parser/parser.h"
+
+template<typename T>
+class LinkedList {
+private:
+    struct Node {
+        T value;
+        Node* next;
+        Node* prev;
+        Node(T value);
+    };
+    Node* start;
+    Node* tail;
+    int size;
+
+public:
+    LinkedList();
+    ~LinkedList();
+    void Push(T value);
+    T Pop();
+    void Clear();
+    int Size();
+};
 
 struct FieldInfo {
     uint64_t i_capacity; // i = raw
