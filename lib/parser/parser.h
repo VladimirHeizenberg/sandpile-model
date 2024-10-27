@@ -1,7 +1,8 @@
 #pragma once
 
 #include <iostream>
-#include "../string/string.h"
+
+#include "lib/string/string.h"
 
 struct CommandLineArgs {
     String output_path;

@@ -1,7 +1,8 @@
+#include "parser.h"
+
 #include <iostream>
 
-#include "parser.h"
-#include "string.h"
+#include "lib/string/string.h"
 
 void PrintInstructionsForArguments() {
   std::cout << "Options:" << std::endl
