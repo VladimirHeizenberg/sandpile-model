@@ -11,4 +11,4 @@ struct CommandLineArgs {
     uint64_t freq;
 };
 
-int ReadArguments(CommandLineArgs* args, int argc, char** argv);
+int32_t ReadArguments(CommandLineArgs* args, int32_t argc, char** argv);

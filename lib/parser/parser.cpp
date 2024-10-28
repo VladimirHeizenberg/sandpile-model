@@ -27,8 +27,8 @@ bool IsCommand(String& argument) {
            ((argument == "-f") || (argument == "--freq"));
 }
 
-int FindEqualSymbol(String& argument) {
-    int i = 0;
+int32_t FindEqualSymbol(String& argument) {
+    int32_t i = 0;
     while (argument[i] != '\0') {
         if (argument[i] == '=') {
             return i;
@@ -44,7 +44,7 @@ void ReadArgumentAndValue(CommandLineArgs* args, String& argument, String& value
     } else if ((argument == "-i") || (argument == "--input")) {
         args->input_path = value;
     } else if (value.IsDigit()) {
-        // arguments that need int after them
+        // arguments that need int32_t after them
         if ((argument == "-m") || (argument == "--max_iter")) {
             args->max_iter = value.ToInt();
         } else if ((argument == "-f") || (argument == "--freq")) {
@@ -53,7 +53,7 @@ void ReadArgumentAndValue(CommandLineArgs* args, String& argument, String& value
     }
 }
 
-void ReadArgumentWithEqualSymbol(CommandLineArgs* args, String& argument, int index_of_equal_symbol) {
+void ReadArgumentWithEqualSymbol(CommandLineArgs* args, String& argument, int32_t index_of_equal_symbol) {
     String command = argument.GetSubStr(0, index_of_equal_symbol);
     String value =
         argument.GetSubStr(index_of_equal_symbol + 1, (int)argument.Size());
@@ -66,12 +66,12 @@ void ReadArgumentWithEqualSymbol(CommandLineArgs* args, String& argument, int in
     }
 }
 
-int ReadArguments(CommandLineArgs* args, int argc, char** argv) {
+int32_t ReadArguments(CommandLineArgs* args, int32_t argc, char** argv) {
     bool is_after_end_of_options = false;
-    for (int i = 1; i < argc; i++) {
+    for (int32_t i = 1; i < argc; i++) {
         String argument(argv[i]);
 
-        int equal_index = FindEqualSymbol(argument);
+        int32_t equal_index = FindEqualSymbol(argument);
 
         if (argument == "-h" || argument == "--help") {
             PrintInstructionsForArguments();

@@ -1,7 +1,8 @@
 #include <iostream>
 
-#include "string.h"
 #include "lib/parser/parser.h"
+#include "lib/sandpile/sandpile.h"
+#include "lib/string/string.h"
 
 int main(int argc, char** argv) {
     CommandLineArgs args;
@@ -10,5 +11,5 @@ int main(int argc, char** argv) {
               << args.output_path << std::endl
               << args.max_iter << std::endl
               << args.freq << std::endl;
-    
+    RunUtility(args);
 }

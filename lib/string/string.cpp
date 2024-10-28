@@ -3,7 +3,7 @@
 #include <iostream>
 
 bool String::IsDigit() const {
-  for (int i = 0; i < len; i++) {
+  for (int32_t i = 0; i < len; i++) {
     if (this->str[i] < '0' || this->str[i] > '9') {
       return false;
     }
@@ -15,7 +15,7 @@ size_t String::Size() const {
   return this->len; 
 }
 
-int String::ToInt() const {
+int32_t String::ToInt() const {
   return atoi(this->str);
 }
 
@@ -27,7 +27,7 @@ char* String::ToCharPtr() const {
   return this->str;
 }
 
-String String::GetSubStr(int start, int end) const {
+String String::GetSubStr(int32_t start, int32_t end) const {
   if (start < 0 || end < 0) {
     return String();
   }
@@ -45,16 +45,16 @@ String::String() {
 String::String(const char* str) {
   this->len = strlen(str);
   this->str = new char[this->len + 1];
-  for (int i = 0; i < this->len; i++) {
+  for (int32_t i = 0; i < this->len; i++) {
     this->str[i] = str[i];
   }
   this->str[this->len] = '\0';
 }
 
-String::String(const char* str, int start, int end) {
+String::String(const char* str, int32_t start, int32_t end) {
   this->len = end - start;
   this->str = new char[this->len + 1];
-  for (int i = 0; i < this->len; i++) {
+  for (int32_t i = 0; i < this->len; i++) {
     this->str[i] = str[start + i];
   }
   this->str[this->len] = '\0';
@@ -63,7 +63,7 @@ String::String(const char* str, int start, int end) {
 String::String(const String& other) {
   this->len = strlen(other.str);
   this->str = new char[this->len + 1];
-  for (int i = 0; i < this->len; i++) {
+  for (int32_t i = 0; i < this->len; i++) {
     this->str[i] = other.str[i];
   }
   this->str[this->len] = '\0';
@@ -71,7 +71,7 @@ String::String(const String& other) {
 
 String::String(uint64_t num) {
   char num_str[20];
-  int i = 0;
+  int32_t i = 0;
   while (num > 0) {
     num_str[i++] = (char)((int)'0' + (num % 10));
     num /= 10;
@@ -79,15 +79,15 @@ String::String(uint64_t num) {
   num_str[i] = '\0';
   this->len = i;
   this->str = new char[this->len + 1];
-  int j = 0;
-  for (int k = i - 1; k >= 0; k--) {
+  int32_t j = 0;
+  for (int32_t k = i - 1; k >= 0; k--) {
     this->str[j] = num_str[k];
     j++;
   }
   this->str[this->len] = '\0';
 }
 
-char& String::operator[](int i) const {
+char& String::operator[](int32_t i) const {
   return this->str[i];
 }
 
@@ -101,7 +101,7 @@ String& String::operator=(const String& other) {
   }
   this->len = strlen(other.str);
   this->str = new char[this->len + 1];
-  for (int i = 0; i < this->len; i++) {
+  for (int32_t i = 0; i < this->len; i++) {
     this->str[i] = other.str[i];
   }
   this->str[this->len] = '\0';
@@ -112,7 +112,7 @@ bool String::operator==(const String& other) const {
   if (this->len != other.len) {
     return false;
   }
-  for (int i = 0; i < this->len; i++) {
+  for (int32_t i = 0; i < this->len; i++) {
     if (this->str[i] != other.str[i]) {
       return false;
     }

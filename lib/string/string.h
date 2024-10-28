@@ -4,19 +4,19 @@
 
 class String {
 public:
-  String GetSubStr(int start, int end) const;
+  String GetSubStr(int32_t start, int32_t end) const;
   bool IsDigit() const;
   size_t Size() const;
-  int ToInt() const;
+  int32_t ToInt() const;
   uint64_t ToLongLong() const;
   char* ToCharPtr() const;
 
   String();
   String(const char* str);
-  String(const char* str, int start, int end);
+  String(const char* str, int32_t start, int32_t end);
   String(const String& other);
   String(uint64_t num);
-  char& operator[](int i) const;
+  char& operator[](int32_t i) const;
 
   ~String();
 
