@@ -46,6 +46,7 @@ void ReadArgumentAndValue(CommandLineArgs* args, String& argument, String& value
     } else if (value.IsDigit()) {
         // arguments that need int32_t after them
         if ((argument == "-m") || (argument == "--max_iter")) {
+            args->endless = false;
             args->max_iter = value.ToInt();
         } else if ((argument == "-f") || (argument == "--freq")) {
             args->freq = value.ToInt();

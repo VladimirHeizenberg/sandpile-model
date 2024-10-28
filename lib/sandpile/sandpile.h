@@ -92,8 +92,15 @@ struct ReallocDirection {
 };
 
 struct Vertex {
-    int32_t i; // y
-    int32_t j; // x
+    /*
+    i means y coordinate
+    j means x coordinate
+
+    It's because in Decart's coordinates system the first coordinate is
+    horizontal and the second one is vertical while in arrays they're swapped
+    */
+    int32_t i;
+    int32_t j;
     uint64_t value;
 };
 
@@ -110,6 +117,7 @@ private:
     uint64_t** arr;
     size_t i_capacity;
     size_t j_capacity;
+    bool is_stable;
 
     void Realloc(ReallocDirection directions);
     void Spill(int32_t i, int32_t j);
@@ -120,6 +128,7 @@ public:
     void ProcessSandpileSpilling();
     void SetVertex(Vertex v);
     void print();
+    bool IsStable();
 };
 
 void RunUtility(CommandLineArgs& args);

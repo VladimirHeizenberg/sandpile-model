@@ -19,11 +19,27 @@ void RunUtility(CommandLineArgs& args) {
         field.SetVertex(p);
     }
     std::cerr << "finished setting\n";
-    field.print();
-    for (uint32_t i = 0; i < args.max_iter; i++) {
-        field.ProcessSandpileSpilling();
-        field.print();
+
+    if (args.endless) {
+        uint64_t iteration = 0;
+        while (!field.IsStable()) {
+            field.ProcessSandpileSpilling();
+            iteration++;
+            if (iteration % args.freq == 0) {
+                // print to bmp
+            }
+        }
     }
+    for (uint32_t i = 0; i < args.max_iter; i++) {
+        if (field.IsStable()) {
+            break;
+        }
+        field.ProcessSandpileSpilling();
+        if (i % args.freq == 0) {
+            // print to bmp
+        }
+    }
+    std::cerr << "finish!\n";
 }
 
 TSVVertexes ParseTSV(String& input_path) {

@@ -3,6 +3,7 @@
 Field::Field(size_t i_capacity, size_t j_capacity) {
     this->i_capacity = i_capacity;
     this->j_capacity = j_capacity;
+    is_stable = false;
     arr = new uint64_t*[i_capacity];
     for (int32_t i = 0; i < i_capacity; i++) {
         arr[i] = new uint64_t[j_capacity];
@@ -34,11 +35,11 @@ void Field::Realloc(ReallocDirection directions) {
     }
     if (directions.down) {
         i_capacity += kReallocAddSize;
-        j_move += kReallocAddSize;
         need_to_realloc |= true;
     }
     if (directions.left) {
         j_capacity += kReallocAddSize;
+        j_move += kReallocAddSize;
         need_to_realloc |= true;
     }
     if (directions.right) {
@@ -89,6 +90,7 @@ void Field::ProcessSandpileSpilling() {
     for (int32_t i = 0; i < i_capacity; i++) {
         for (int32_t j = 0; j < j_capacity; j++) {
             if (arr[i][j] >= 4) {
+                is_stable = false;
                 vertexes_to_be_spilled.PushBack({i, j});
                 i_min = std::min(i_min, i);
                 i_max = std::max(i_max, i);
@@ -101,10 +103,10 @@ void Field::ProcessSandpileSpilling() {
     Realloc(directions);
     while (vertexes_to_be_spilled.Size() > 0) {
         auto [i, j] = vertexes_to_be_spilled.PopBack();
-        if (directions.left) {
+        if (directions.up) {
             i += kReallocAddSize;
         }
-        if (directions.up) {
+        if (directions.left) {
             j += kReallocAddSize;
         }
         Spill(i, j);
@@ -120,10 +122,10 @@ ReallocDirection Field::CalculateDirections(int32_t i_min, int32_t i_max, int32_
         directions.left = true;
     }
     if (i_max == i_capacity - 1) {
-        directions.right = true;
+        directions.down = true;
     }
     if (j_max == j_capacity - 1) {
-        directions.down = true;
+        directions.right = true;
     }
     return directions;
 }
@@ -133,10 +135,16 @@ void Field::SetVertex(Vertex v) {
 }
 
 void Field::print() {
+    std::cout << i_capacity << " " << j_capacity << "\n";
     for (int32_t i = 0; i < i_capacity; i++) {
         for (int32_t j = 0; j < j_capacity; j++) {
             std::cout << arr[i][j] << " ";
         }
         std::cout << std::endl;
     }
+    std::cout << std::endl;
+}
+
+bool Field::IsStable() {
+    return is_stable;
 }
