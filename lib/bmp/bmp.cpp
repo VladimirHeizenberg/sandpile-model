@@ -1,16 +1,28 @@
 #include "bmp.h"
+
 #include <filesystem>
+
 #include "lib/string/string.h"
 
-BMPEncoder::BMPEncoder(const char* output_path, uint64_t counter, uint16_t width, uint16_t height) {
+BMPEncoder::BMPEncoder(const char* output_path, uint64_t counter,
+                       uint64_t** mas, int32_t i_up, int32_t i_down,
+                       int32_t j_left, int32_t j_right) {
     std::filesystem::path path(output_path);
     path.append("picture_");
     path.concat(String(counter).ToCharPtr());
     path.concat(".bmp");  
     os.open(path, std::ios::binary);
-    this->width = width;
-    this->height = height;
-    file_size = kBitMapFileHeaderSize + kBitMapInfoHeaderSize + kPaletteSize + (height * (width / 2));
+    this->mas = mas;
+    this->i_up = i_up;
+    this->i_down = i_down;
+    this->j_left = j_left;
+    this->j_right = j_right;
+    height = i_down - i_up + 1;
+    width = j_right - j_left + 1;
+    padding_bytes = static_cast<uint8_t>(4 - (width / 2 + width % 2) % 4) % 4;
+    file_size = kBitMapFileHeaderSize + kBitMapInfoHeaderSize + kPaletteSize +
+                static_cast<uint32_t>((width / 2 + width % 2) * height) +
+                padding_bytes * height;
 }
 
 BMPEncoder::~BMPEncoder() {
@@ -55,38 +67,34 @@ void BMPEncoder::WriteHeader() {
     }
 }
 
-void BMPEncoder::WritePixels(uint64_t** mas, int n, int m) {
-    for (int i = n - 1; i >= 0; i--) {
+void BMPEncoder::WritePixels() {
+    for (int i = i_down; i >= i_up; i--) {
         uint8_t byte = 0;
-        for (int j = 0; j < m; j++) {
+        for (int j = j_left; j <= j_right; j++) {
             uint64_t current_element = mas[i][j];
-            uint8_t shift = (j % 2 == 0) ? 4 : 0;
+            uint8_t shift = ((j - j_left) % 2 == 0) ? 4 : 0;
             if (current_element < 4) {
                 byte |= static_cast<uint8_t>(current_element << shift);
             } else {
                 byte |= 4 << shift;
             }
-            if (j % 2 == 1) {
+            if ((j - j_left) % 2 == 1) {
                 os.put(byte);
                 byte = 0;
             }
         }
-        if (m % 2 == 1) {
+        if (width % 2 == 1) {
             os.put(byte);
         }
-        for (int i = 0; i < padding_amount; i++) {
+        for (uint8_t k = 0; k < padding_bytes; k++) {
             os.put(0);
         }
     }
 }
 
-void BMPEncoder::SaveImage(uint64_t** mas, int n, int m) {
-    padding_amount = static_cast<uint8_t>(4 - (width / 2 + width % 2) % 4);
-    file_size = kBitMapFileHeaderSize + kBitMapInfoHeaderSize + kPaletteSize +
-                static_cast<uint32_t>((width / 2 + width % 2) * height) +
-                padding_amount * height;
+void BMPEncoder::SaveImage() {
     WriteHeader();
-    WritePixels(mas, n, m);
+    WritePixels();
 }
 
 void BMPEncoder::Write2B(uint16_t num) {

@@ -27,22 +27,29 @@ void RunUtility(CommandLineArgs& args) {
     }
 
     if (args.endless) {
-        uint64_t iteration = 0;
-        uint64_t counter = 1;
-        while (!field.IsStable()) {
-            field.ProcessSandpileSpilling();
-            iteration++;
-            if (iteration % args.freq == 0) {
-                field.WriteToBMP(args.output_path, counter);
-                std::cout << "Picture #" << counter << " is ready!" << std::endl;
-                counter++;
-            }
-        }
-        field.WriteToBMP(args.output_path, counter);
-        std::cout << "Picture #" << counter << " is ready!" << std::endl;
-        counter++;
-        return;
+        RunEndlessSpilling(args, field);
+    } else {
+        RunLimitedSpilling(args, field);
     }
+}
+
+void RunEndlessSpilling(CommandLineArgs& args, Field& field) {
+    uint64_t iteration = 0;
+    uint64_t counter = 1;
+    while (!field.IsStable()) {
+        field.ProcessSandpileSpilling();
+        iteration++;
+        if (iteration % args.freq == 0) {
+            field.WriteToBMP(args.output_path, counter);
+            std::cout << "Picture #" << counter << " is ready!" << std::endl;
+            counter++;
+        }
+    }
+    field.WriteToBMP(args.output_path, counter);
+    std::cout << "Picture #" << counter << " is ready!" << std::endl;
+}
+
+void RunLimitedSpilling(CommandLineArgs& args, Field& field) {
     uint64_t counter = 1;
     for (uint64_t i = 1; i <= args.max_iter; i++) {
         if (field.IsStable()) {
@@ -57,7 +64,6 @@ void RunUtility(CommandLineArgs& args) {
     }
     field.WriteToBMP(args.output_path, counter);
     std::cout << "Picture #" << counter << " is ready!" << std::endl;
-    counter++;
 }
 
 TSVVertexes ParseTSV(String& input_path) {
@@ -75,7 +81,9 @@ TSVVertexes ParseTSV(String& input_path) {
         int32_t x, y;
         uint64_t value;
 
-        fin >> x >> y >> value;
+        fin >> x;
+        fin >> y;
+        fin >> value;
         if (fin.fail()) {
             break;
         }

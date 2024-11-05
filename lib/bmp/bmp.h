@@ -10,19 +10,28 @@ const uint16_t kBiPlanes = 1;
 const uint16_t kBiBitCount = 4;
 const uint32_t kBiCompression = 0;
 
-struct BMPEncoder {
+class BMPEncoder {
+public:
+    void SaveImage();
+    BMPEncoder(const char* output_path, uint64_t counter,
+               uint64_t** mas, int32_t i_up, int32_t i_down,
+               int32_t j_left, int32_t j_right);
+    ~BMPEncoder();
+
+private:
     void WriteHeader();
-    void WritePixels(uint64_t** mas, int n, int m);
-    void SaveImage(uint64_t** mas, int n, int m);
+    void WritePixels();
     void Write2B(uint16_t num);
     void Write4B(uint32_t num);
 
-    BMPEncoder(const char* output_path, uint64_t counter, uint16_t width, uint16_t height);
-    ~BMPEncoder();
-
     std::ofstream os;
     uint32_t file_size;
+    uint64_t** mas;
+    int32_t i_up;
+    int32_t i_down;
+    int32_t j_left;
+    int32_t j_right;
     uint16_t width;
     uint16_t height;
-    uint8_t padding_amount;
+    uint8_t padding_bytes;
 };

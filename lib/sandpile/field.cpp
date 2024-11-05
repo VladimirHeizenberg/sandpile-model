@@ -1,6 +1,5 @@
-#include "sandpile.h"
-
 #include "lib/bmp/bmp.h"
+#include "sandpile.h"
 
 Field::Field(size_t i_capacity, size_t j_capacity) {
     this->i_capacity = i_capacity;
@@ -15,6 +14,9 @@ Field::Field(size_t i_capacity, size_t j_capacity) {
             arr[i][j] = 0;
         }
     }
+    i_up = j_left = 0;
+    i_down = i_capacity - 1;
+    j_right = j_capacity - 1;
 }
 
 Field::~Field() {
@@ -34,19 +36,29 @@ void Field::Realloc(ReallocDirection directions) {
         i_capacity += kReallocAddSize;
         i_move += kReallocAddSize;
         need_to_realloc |= true;
+
+        i_up = kReallocAddSize - 1;
+        i_down += kReallocAddSize;
     }
     if (directions.down) {
         i_capacity += kReallocAddSize;
         need_to_realloc |= true;
+
+        i_down += 1;
     }
     if (directions.left) {
         j_capacity += kReallocAddSize;
         j_move += kReallocAddSize;
         need_to_realloc |= true;
+
+        j_left = kReallocAddSize - 1;
+        j_right += kReallocAddSize;
     }
     if (directions.right) {
         j_capacity += kReallocAddSize;
         need_to_realloc |= true;
+
+        j_right += 1;
     }
 
     if (!need_to_realloc) {
@@ -81,6 +93,11 @@ void Field::Spill(int32_t i, int32_t j) {
     arr[i][j - 1]++;
     arr[i + 1][j]++;
     arr[i - 1][j]++;
+
+    i_up = std::min(i_up, i - 1);
+    i_down = std::max(i_down, i + 1);
+    j_left = std::min(j_left, j - 1);
+    j_right = std::max(j_right, j + 1);
 }
 
 void Field::ProcessSandpileSpilling() {
@@ -90,8 +107,8 @@ void Field::ProcessSandpileSpilling() {
     int32_t i_max = 0;
     int32_t j_min = std::numeric_limits<int16_t>::max();
     int32_t j_max = 0;
-    for (int32_t i = 0; i < i_capacity; i++) {
-        for (int32_t j = 0; j < j_capacity; j++) {
+    for (int32_t i = i_up; i <= i_down; i++) {
+        for (int32_t j = j_left; j <= j_right; j++) {
             if (arr[i][j] >= 4) {
                 is_stable = false;
                 vertexes_to_be_spilled.PushBack({i, j});
@@ -116,7 +133,8 @@ void Field::ProcessSandpileSpilling() {
     }
 }
 
-ReallocDirection Field::CalculateDirections(int32_t i_min, int32_t i_max, int32_t j_min, int32_t j_max) const {
+ReallocDirection Field::CalculateDirections(int32_t i_min, int32_t i_max,
+                                            int32_t j_min, int32_t j_max) const {
     ReallocDirection directions;
     if (i_min == 0) {
         directions.up = true;
@@ -137,22 +155,13 @@ void Field::SetVertex(Vertex v) {
     arr[v.i][v.j] = v.value;
 }
 
-void Field::print() const {
-    std::cout << i_capacity << " " << j_capacity << "\n";
-    for (int32_t i = 0; i < i_capacity; i++) {
-        for (int32_t j = 0; j < j_capacity; j++) {
-            std::cout << arr[i][j] << " ";
-        }
-        std::cout << std::endl;
-    }
-    std::cout << std::endl;
-}
-
 bool Field::IsStable() const {
     return is_stable;
 }
 
 void Field::WriteToBMP(String& path, uint64_t counter) const {
-    BMPEncoder image(path.ToCharPtr(), counter, j_capacity, i_capacity);
-    image.SaveImage(arr, i_capacity, j_capacity);
+    BMPEncoder image(path.ToCharPtr(), counter,
+                     arr, i_up, i_down,
+                     j_left, j_right);
+    image.SaveImage();
 }
