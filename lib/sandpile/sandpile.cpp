@@ -2,8 +2,9 @@
 
 #include <fstream>
 #include <iostream>
-
+#include <limits>
 #include "lib/parser/parser.h"
+#include "lib/bmp/bmp.h"
 
 void RunUtility(CommandLineArgs& args) {
     TSVVertexes parsed = ParseTSV(args.input_path);
@@ -26,9 +27,11 @@ void RunUtility(CommandLineArgs& args) {
             field.ProcessSandpileSpilling();
             iteration++;
             if (iteration % args.freq == 0) {
-                // print to bmp
+                field.WriteToBMP(args.output_path);
             }
         }
+        std::cerr << "finished processing\n";
+        field.WriteToBMP(args.output_path);
     }
     for (uint32_t i = 0; i < args.max_iter; i++) {
         if (field.IsStable()) {
@@ -36,7 +39,7 @@ void RunUtility(CommandLineArgs& args) {
         }
         field.ProcessSandpileSpilling();
         if (i % args.freq == 0) {
-            // print to bmp
+            field.WriteToBMP(args.output_path);
         }
     }
     std::cerr << "finish!\n";

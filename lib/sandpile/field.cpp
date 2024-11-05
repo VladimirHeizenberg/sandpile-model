@@ -1,5 +1,7 @@
 #include "sandpile.h"
 
+#include "lib/bmp/bmp.h"
+
 Field::Field(size_t i_capacity, size_t j_capacity) {
     this->i_capacity = i_capacity;
     this->j_capacity = j_capacity;
@@ -82,6 +84,7 @@ void Field::Spill(int32_t i, int32_t j) {
 }
 
 void Field::ProcessSandpileSpilling() {
+    is_stable = true;
     LinkedList<std::pair<int, int>> vertexes_to_be_spilled;
     int32_t i_min = INT16_MAX;
     int32_t i_max = 0;
@@ -113,7 +116,7 @@ void Field::ProcessSandpileSpilling() {
     }
 }
 
-ReallocDirection Field::CalculateDirections(int32_t i_min, int32_t i_max, int32_t j_min, int32_t j_max) {
+ReallocDirection Field::CalculateDirections(int32_t i_min, int32_t i_max, int32_t j_min, int32_t j_max) const {
     ReallocDirection directions;
     if (i_min == 0) {
         directions.up = true;
@@ -134,7 +137,7 @@ void Field::SetVertex(Vertex v) {
     arr[v.i][v.j] = v.value;
 }
 
-void Field::print() {
+void Field::print() const {
     std::cout << i_capacity << " " << j_capacity << "\n";
     for (int32_t i = 0; i < i_capacity; i++) {
         for (int32_t j = 0; j < j_capacity; j++) {
@@ -145,6 +148,11 @@ void Field::print() {
     std::cout << std::endl;
 }
 
-bool Field::IsStable() {
+bool Field::IsStable() const {
     return is_stable;
+}
+
+void Field::WriteToBMP(String& path) const {
+    BMPEncoder image(path.ToCharPtr(), j_capacity, i_capacity);
+    image.SaveImage(arr, i_capacity, j_capacity);
 }
