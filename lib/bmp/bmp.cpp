@@ -7,7 +7,7 @@ BMPEncoder::BMPEncoder(const char* output_path, uint64_t counter, uint16_t width
     path.append("picture_");
     path.concat(String(counter).ToCharPtr());
     path.concat(".bmp");  
-    os.open(path, std::ios::out | std::ios::binary);
+    os.open(path, std::ios::binary);
     this->width = width;
     this->height = height;
     file_size = kBitMapFileHeaderSize + kBitMapInfoHeaderSize + kPaletteSize + (height * (width / 2));
@@ -27,8 +27,8 @@ void BMPEncoder::WriteHeader() {
     };
 
     /*BmpFileHeader*/
-
-    Write2B(0x4D42);
+    os.put('B');
+    os.put('M');
     Write4B(file_size);
     Write2B(0);
     Write2B(0);
@@ -81,11 +81,10 @@ void BMPEncoder::WritePixels(uint64_t** mas, int n, int m) {
 }
 
 void BMPEncoder::SaveImage(uint64_t** mas, int n, int m) {
-    padding_amount = static_cast<uint8_t>(4 - (width / 2 + width % 2) % 4) % 4;
+    padding_amount = static_cast<uint8_t>(4 - (width / 2 + width % 2) % 4);
     file_size = kBitMapFileHeaderSize + kBitMapInfoHeaderSize + kPaletteSize +
-      static_cast<uint32_t>((width / 2 + width % 2) * height) +
-      padding_amount * height;
-
+                static_cast<uint32_t>((width / 2 + width % 2) * height) +
+                padding_amount * height;
     WriteHeader();
     WritePixels(mas, n, m);
 }

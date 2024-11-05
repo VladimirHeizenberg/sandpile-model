@@ -21,7 +21,6 @@ void RunUtility(CommandLineArgs& args) {
         std::swap(p.i, p.j);
         field.SetVertex(p);
     }
-    std::cerr << "finished setting\n";
 
     if (!std::filesystem::exists(args.output_path.ToCharPtr())) {
         std::filesystem::create_directory(args.output_path.ToCharPtr());
@@ -34,11 +33,14 @@ void RunUtility(CommandLineArgs& args) {
             field.ProcessSandpileSpilling();
             iteration++;
             if (iteration % args.freq == 0) {
-                field.WriteToBMP(args.output_path, counter++);
+                field.WriteToBMP(args.output_path, counter);
+                std::cout << "Picture #" << counter << " is ready!" << std::endl;
+                counter++;
             }
         }
-        std::cerr << "finished processing\n";
-        field.WriteToBMP(args.output_path, counter++);
+        field.WriteToBMP(args.output_path, counter);
+        std::cout << "Picture #" << counter << " is ready!" << std::endl;
+        counter++;
         return;
     }
     uint64_t counter = 1;
@@ -48,12 +50,14 @@ void RunUtility(CommandLineArgs& args) {
         }
         field.ProcessSandpileSpilling();
         if (i % args.freq == 0) {
-            field.WriteToBMP(args.output_path, counter++);
+            field.WriteToBMP(args.output_path, counter);
+            std::cout << "Picture #" << counter << " is ready!" << std::endl;
+            counter++;
         }
     }
-    std::cerr << "finished processing\n";
-    field.WriteToBMP(args.output_path, counter++);
-    std::cerr << "finish!\n";
+    field.WriteToBMP(args.output_path, counter);
+    std::cout << "Picture #" << counter << " is ready!" << std::endl;
+    counter++;
 }
 
 TSVVertexes ParseTSV(String& input_path) {
@@ -62,10 +66,10 @@ TSVVertexes ParseTSV(String& input_path) {
         std::cout << "Couldn't open input file: " << input_path << std::endl;
         std::exit(1);
     }
-    int32_t min_x = INT16_MAX;
-    int32_t min_y = INT16_MAX;
-    int32_t max_x = INT16_MIN;
-    int32_t max_y = INT16_MIN;
+    int32_t min_x = std::numeric_limits<int32_t>::max();
+    int32_t min_y = std::numeric_limits<int32_t>::max();
+    int32_t max_x = std::numeric_limits<int32_t>::min();
+    int32_t max_y = std::numeric_limits<int32_t>::min();
     TSVVertexes result;
     while (true) {
         int32_t x, y;

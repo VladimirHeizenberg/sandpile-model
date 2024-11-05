@@ -10,7 +10,6 @@ const uint16_t kBiPlanes = 1;
 const uint16_t kBiBitCount = 4;
 const uint32_t kBiCompression = 0;
 
-
 struct BMPEncoder {
     void WriteHeader();
     void WritePixels(uint64_t** mas, int n, int m);

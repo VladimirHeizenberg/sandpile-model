@@ -86,9 +86,9 @@ void Field::Spill(int32_t i, int32_t j) {
 void Field::ProcessSandpileSpilling() {
     is_stable = true;
     LinkedList<std::pair<int, int>> vertexes_to_be_spilled;
-    int32_t i_min = INT16_MAX;
+    int32_t i_min = std::numeric_limits<int16_t>::max();
     int32_t i_max = 0;
-    int32_t j_min = INT16_MAX;
+    int32_t j_min = std::numeric_limits<int16_t>::max();
     int32_t j_max = 0;
     for (int32_t i = 0; i < i_capacity; i++) {
         for (int32_t j = 0; j < j_capacity; j++) {
