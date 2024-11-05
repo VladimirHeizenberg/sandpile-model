@@ -18,47 +18,66 @@ BMPEncoder::~BMPEncoder() {
 }
 
 void BMPEncoder::WriteHeader() {
-    BitMapFileHeader header;
-    header.bfSize = file_size;
-    
-    BitMapInfoHeader info_header;
-    info_header.biHeight = height;
-    info_header.biWidth = width;
-
     uint8_t palette[20] = {
-        255, 255, 255, 0, // 0 - белый
-        0,   255, 255,   0, // 1 - зелёный
-        128, 0,   128, 0, // 2 - фиолетовый
-        0,   255, 255, 0, // 3 - жёлтый
-        0,   0,   0,   0, // >3 - чёрный
+        255, 255, 255, 0, // 0 - white
+        0,   255, 255,   0, // 1 - green
+        128, 0,   128, 0, // 2 - purple
+        0,   255, 255, 0, // 3 - yellow
+        0,   0,   0,   0, // >3 - black
     };
 
-    os.write(reinterpret_cast<char*>(&header), sizeof(header));
-    os.write(reinterpret_cast<char*>(&info_header), sizeof(info_header));
-    os.write(reinterpret_cast<char*>(palette), sizeof(palette));
+    /*BmpFileHeader*/
+
+    Write2B(0x4D42);
+    Write4B(file_size);
+    Write2B(0);
+    Write2B(0);
+    Write4B(
+        kBitMapFileHeaderSize + 
+        kBitMapInfoHeaderSize +
+        kPaletteSize
+    );
+
+    /*BmpInfo*/
+    Write4B(kBiSize);
+    Write4B(width);
+    Write4B(height);
+    Write2B(kBiPlanes);
+    Write2B(kBiBitCount);
+    Write4B(kBiCompression);
+    Write4B(0); // kBiSizeImage
+    Write4B(0); // XPelsPerMeter
+    Write4B(0); // YPelsPerMeter
+    Write4B(5); // ClrUsed
+    Write4B(5); //ClrImportant
+    for (int i = 0; i < 20; i++) {
+        os.put(palette[i]);
+    }
 }
 
 void BMPEncoder::WritePixels(uint64_t** mas, int n, int m) {
-    size_t byte_string_size = static_cast<size_t>(width / 2 + width % 2 + padding_amount);
-    uint8_t* byte_string = new uint8_t[byte_string_size];
-    memset(byte_string, 0, byte_string_size);
-    
     for (int i = n - 1; i >= 0; i--) {
+        uint8_t byte = 0;
         for (int j = 0; j < m; j++) {
             uint64_t current_element = mas[i][j];
             uint8_t shift = (j % 2 == 0) ? 4 : 0;
             if (current_element < 4) {
-                byte_string[j / 2] |= static_cast<uint8_t>(current_element << shift);
+                byte |= static_cast<uint8_t>(current_element << shift);
             } else {
-                byte_string[j / 2] |= 4 << shift;
+                byte |= 4 << shift;
+            }
+            if (j % 2 == 1) {
+                os.put(byte);
+                byte = 0;
             }
         }
-        os.write(reinterpret_cast<char*>(byte_string),
-                static_cast<ptrdiff_t>(byte_string_size));
-        memset(byte_string, 0, byte_string_size);
+        if (m % 2 == 1) {
+            os.put(byte);
+        }
+        for (int i = 0; i < padding_amount; i++) {
+            os.put(0);
+        }
     }
-
-    delete[] byte_string;
 }
 
 void BMPEncoder::SaveImage(uint64_t** mas, int n, int m) {
@@ -69,4 +88,16 @@ void BMPEncoder::SaveImage(uint64_t** mas, int n, int m) {
 
     WriteHeader();
     WritePixels(mas, n, m);
+}
+
+void BMPEncoder::Write2B(uint16_t num) {
+    os.put(num & 0xFF);
+    os.put((num >> 8) & 0xFF);
+}
+
+void BMPEncoder::Write4B(uint32_t num) {
+    os.put(num & 0xFF);
+    os.put((num >> 8) & 0xFF);
+    os.put((num >> 16) & 0xFF);
+    os.put((num >> 24) & 0xFF);
 }
