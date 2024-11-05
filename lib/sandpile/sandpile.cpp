@@ -3,6 +3,8 @@
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <filesystem>
+
 #include "lib/parser/parser.h"
 #include "lib/bmp/bmp.h"
 
@@ -21,27 +23,36 @@ void RunUtility(CommandLineArgs& args) {
     }
     std::cerr << "finished setting\n";
 
+    if (!std::filesystem::exists(args.output_path.ToCharPtr())) {
+        std::filesystem::create_directory(args.output_path.ToCharPtr());
+    }
+
     if (args.endless) {
         uint64_t iteration = 0;
+        uint64_t counter = 1;
         while (!field.IsStable()) {
             field.ProcessSandpileSpilling();
             iteration++;
             if (iteration % args.freq == 0) {
-                field.WriteToBMP(args.output_path);
+                field.WriteToBMP(args.output_path, counter++);
             }
         }
         std::cerr << "finished processing\n";
-        field.WriteToBMP(args.output_path);
+        field.WriteToBMP(args.output_path, counter++);
+        return;
     }
-    for (uint32_t i = 0; i < args.max_iter; i++) {
+    uint64_t counter = 1;
+    for (uint64_t i = 1; i <= args.max_iter; i++) {
         if (field.IsStable()) {
             break;
         }
         field.ProcessSandpileSpilling();
         if (i % args.freq == 0) {
-            field.WriteToBMP(args.output_path);
+            field.WriteToBMP(args.output_path, counter++);
         }
     }
+    std::cerr << "finished processing\n";
+    field.WriteToBMP(args.output_path, counter++);
     std::cerr << "finish!\n";
 }
 

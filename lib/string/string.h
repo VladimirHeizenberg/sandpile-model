@@ -12,14 +12,15 @@ public:
   char* ToCharPtr() const;
 
   String();
+  String(uint64_t num);
   String(const char* str);
   String(const char* str, int32_t start, int32_t end);
   String(const String& other);
-  String(uint64_t num);
   char& operator[](int32_t i) const;
 
   ~String();
 
+  String operator+(const String& rhs);
   String& operator=(const String& other);
   bool operator==(const String& other) const;
   bool operator!=(const String& other) const;

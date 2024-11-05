@@ -152,7 +152,7 @@ bool Field::IsStable() const {
     return is_stable;
 }
 
-void Field::WriteToBMP(String& path) const {
-    BMPEncoder image(path.ToCharPtr(), j_capacity, i_capacity);
+void Field::WriteToBMP(String& path, uint64_t counter) const {
+    BMPEncoder image(path.ToCharPtr(), counter, j_capacity, i_capacity);
     image.SaveImage(arr, i_capacity, j_capacity);
 }

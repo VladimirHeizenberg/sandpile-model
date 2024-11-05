@@ -37,13 +37,12 @@ struct BitMapInfoHeader {
 #pragma pack(pop)
 
 struct BMPEncoder {
-    void Write4B(uint32_t num);
-    void Write2B(uint16_t num);
     void WriteHeader();
     void WritePixels(uint64_t** mas, int n, int m);
     void SaveImage(uint64_t** mas, int n, int m);
 
-    BMPEncoder(const char* ip, uint16_t width, uint16_t height);
+    BMPEncoder(const char* output_path, uint64_t counter, uint16_t width, uint16_t height);
+    ~BMPEncoder();
 
     std::ofstream os;
     uint32_t file_size;

@@ -90,7 +90,7 @@ struct TSVVertexes {
     LinkedList<Vertex> vertexes;
 };
 
-const size_t kReallocAddSize = 64;
+const size_t kReallocAddSize = 1;
 
 class Field {
 private:
@@ -109,7 +109,7 @@ public:
     void SetVertex(Vertex v);
     void print() const;
     bool IsStable() const;
-    void WriteToBMP(String& path) const;
+    void WriteToBMP(String& path, uint64_t counter) const;
 };
 
 void RunUtility(CommandLineArgs& args);
